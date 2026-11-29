@@ -25,6 +25,13 @@
       "command": "make experiment",
       "problemMatcher": [],
       "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "make compare-experiment",
+      "type": "shell",
+      "command": "make compare-experiment",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
     }
   ]
 }
