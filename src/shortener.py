@@ -3,18 +3,23 @@
 from urllib.parse import urlsplit
 
 from src.base62 import decode, encode
-from src.hash_table import HashTable
+from src.hash_table import HashTable, LinearProbingHashTable
 
 
 class URLShortener:
     def __init__(self):
         self._codes_by_url = HashTable()
         self._urls_by_code = HashTable()
+        self._linear_codes_by_url = LinearProbingHashTable()
         self._next_id = 0
 
     @property
     def url_table(self) -> HashTable:
         return self._codes_by_url
+
+    @property
+    def linear_url_table(self) -> LinearProbingHashTable:
+        return self._linear_codes_by_url
 
     def shorten(self, url: str) -> str:
         if not isinstance(url, str):
@@ -30,6 +35,7 @@ class URLShortener:
         self._next_id += 1
         self._codes_by_url.set(url, code)
         self._urls_by_code.set(code, url)
+        self._linear_codes_by_url.set(url, code)
         return code
 
     def expand(self, code: str) -> str:

@@ -89,7 +89,7 @@ def create_handler(shortener: URLShortener):
 
         def _table_page(self) -> str:
             table = shortener.url_table
-            rows = []
+            chain_rows = []
             for index, bucket in enumerate(table.buckets):
                 entries = []
                 for url, code in bucket:
@@ -104,16 +104,44 @@ def create_handler(shortener: URLShortener):
                         f"{table.bucket_index(url)}"
                         "</li>"
                     )
-                rows.append(
+                chain_rows.append(
                     f"<tr><th>{index}</th><td><ul>{''.join(entries)}</ul></td></tr>"
                 )
+            linear_table = shortener.linear_url_table
+            linear_rows = []
+            for index, entry in enumerate(linear_table.slots):
+                if entry is None:
+                    value = "<code>empty</code>"
+                else:
+                    url, code = entry
+                    hash_value, steps = table.hash_trace(url)
+                    trail = " -> ".join(str(step) for step in steps)
+                    probe_path = " -> ".join(
+                        str(slot) for slot in linear_table.probe_trace(url)
+                    )
+                    value = (
+                        f"<code>{escape(url)}</code> -&gt; "
+                        f"<code>{escape(code)}</code>; "
+                        f"Horner values: {escape(trail)}; "
+                        f"hash {hash_value} mod {linear_table.capacity} = "
+                        f"{linear_table.bucket_index(url)}; "
+                        f"Probe path: {escape(probe_path)}"
+                    )
+                linear_rows.append(f"<tr><th>{index}</th><td>{value}</td></tr>")
             return (
                 "<h1>Separate-chaining hash table</h1>"
                 f"<p>Items: {table.size}; buckets: {table.capacity}; "
                 f"load factor: {table.load_factor:.3f}</p>"
                 "<table><thead><tr><th>Bucket</th><th>Entries / calculation</th>"
                 "</tr></thead><tbody>"
-                f"{''.join(rows)}</tbody></table><p><a href='/'>Home</a></p>"
+                f"{''.join(chain_rows)}</tbody></table>"
+                "<h1>Linear probing hash table</h1>"
+                f"<p>Items: {linear_table.size}; slots: {linear_table.capacity}; "
+                f"load factor: {linear_table.load_factor:.3f}</p>"
+                "<table><thead><tr><th>Slot</th><th>Entry / calculation</th>"
+                "</tr></thead><tbody>"
+                f"{''.join(linear_rows)}</tbody></table>"
+                "<p><a href='/'>Home</a></p>"
             )
 
         def _send_html(self, status: int, body: str) -> None:

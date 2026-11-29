@@ -45,6 +45,8 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"Horner values", body)
         self.assertIn(b"https://example.com/a", body)
+        self.assertIn(b"Linear probing hash table", body)
+        self.assertIn(b"Probe path", body)
 
     def test_shortening_redirects_and_unknown_code_is_404(self):
         status, _, body = self.request(
