@@ -12,6 +12,10 @@ class URLShortener:
         self._urls_by_code = HashTable()
         self._next_id = 0
 
+    @property
+    def url_table(self) -> HashTable:
+        return self._codes_by_url
+
     def shorten(self, url: str) -> str:
         if not isinstance(url, str):
             raise TypeError("url must be a string")
